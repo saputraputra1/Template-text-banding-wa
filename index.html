@@ -42,32 +42,6 @@
             margin-bottom: 2rem;
         }
         
-        .template-card {
-            border: 1px solid #e0e0e0;
-            border-radius: 10px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            height: 100%;
-        }
-        
-        .template-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
-            border-color: var(--whatsapp-green);
-        }
-        
-        .template-card.selected {
-            border-color: var(--whatsapp-green);
-            background-color: rgba(37, 211, 102, 0.05);
-        }
-        
-        .template-icon {
-            font-size: 2rem;
-            color: var(--whatsapp-dark);
-            margin-bottom: 1rem;
-        }
         
         .btn-whatsapp {
             background-color: var(--whatsapp-green);
@@ -115,17 +89,6 @@
             line-height: 1.6;
         }
         
-        .template-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: var(--whatsapp-blue);
-            color: white;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-        }
-        
         footer {
             background-color: #3d464d;
             color: white;
@@ -135,11 +98,6 @@
         
         .preview-container {
             display: none;
-        }
-        
-        .active-template {
-            background-color: rgba(37, 211, 102, 0.1) !important;
-            border: 2px solid var(--whatsapp-green) !important;
         }
     </style>
 </head>
@@ -163,69 +121,16 @@
         <div class="row">
             <div class="col-lg-12">
                 <div class="app-container">
-                    <h3><span class="step-number">1</span>Pilih Jenis Banned & Template</h3>
-                    <p class="text-muted">Pilih template yang paling sesuai dengan kondisi banned Anda</p>
-                    
+                    <h3><span class="step-number">1</span>Pilih Template Laporan</h3>
+                    <p class="text-muted">Pilih salah satu template dari daftar di bawah ini untuk memulai.</p>
+
                     <div class="row mt-4">
-                        <div class="col-md-4">
-                            <div class="template-card" onclick="selectTemplate('spam')" id="spam-template">
-                                <div class="template-icon">
-                                    <i class="fas fa-exclamation-circle"></i>
-                                </div>
-                                <h5>Dilaporkan Spam</h5>
-                                <p>Template untuk akun yang dilaporkan sebagai spam oleh pengguna lain</p>
-                                <div class="template-badge">Paling Umum</div>
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <div class="template-card" onclick="selectTemplate('permanent')" id="permanent-template">
-                                <div class="template-icon">
-                                    <i class="fas fa-ban"></i>
-                                </div>
-                                <h5>Banned Permanen</h5>
-                                <p>Template untuk akun yang terkena banned permanen dari WhatsApp</p>
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <div class="template-card" onclick="selectTemplate('temporary')" id="temporary-template">
-                                <div class="template-icon">
-                                    <i class="fas fa-clock"></i>
-                                </div>
-                                <h5>Banned Sementara</h5>
-                                <p>Template untuk akun yang terkena banned sementara</p>
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <div class="template-card" onclick="selectTemplate('business')" id="business-template">
-                                <div class="template-icon">
-                                    <i class="fas fa-briefcase"></i>
-                                </div>
-                                <h5>Akun Bisnis</h5>
-                                <p>Template khusus untuk akun WhatsApp Business yang terkena banned</p>
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <div class="template-card" onclick="selectTemplate('broadcast')" id="broadcast-template">
-                                <div class="template-icon">
-                                    <i class="fas fa-bullhorn"></i>
-                                </div>
-                                <h5>Penyalahgunaan Broadcast</h5>
-                                <p>Template untuk akun yang terkena banned karena penggunaan broadcast</p>
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <div class="template-card" onclick="selectTemplate('appeal')" id="appeal-template">
-                                <div class="template-icon">
-                                    <i class="fas fa-handshake"></i>
-                                </div>
-                                <h5>Banding Penolakan</h5>
-                                <p>Template untuk mengajukan banding kembali setelah ditolak</p>
-                            </div>
+                        <div class="col-12">
+                            <label for="templateSelector" class="form-label fw-bold">Pilih Template:</label>
+                            <select id="templateSelector" class="form-select form-select-lg mb-3">
+                                <option selected disabled>Pilih salah satu dari 100+ template...</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -328,288 +233,1562 @@
     </footer>
 
     <script>
-        let selectedTemplate = '';
-        
-        // Set today's date as default
-        document.getElementById('banDate').valueAsDate = new Date();
-        
-        function selectTemplate(templateType) {
-            selectedTemplate = templateType;
-            
-            // Remove active class from all templates
-            document.querySelectorAll('.template-card').forEach(card => {
-                card.classList.remove('active-template');
-            });
-            
-            // Add active class to selected template
-            document.getElementById(templateType + '-template').classList.add('active-template');
+        // --- DATABASE TEMPLATE ---
+        // Struktur data untuk semua template banding.
+        // Setiap objek template memiliki:
+        // - id: Pengenal unik
+        // - title: Judul yang akan ditampilkan di dropdown
+        // - subject: Baris subjek email (opsional)
+        // - details: Objek yang mendefinisikan bagian-bagian dari template
+        const templateConfigs = [
+    {
+        "id": "spam_polite_personal",
+        "title": "Dilaporkan Spam - Sopan (Pribadi)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
         }
-        
-        document.getElementById('appealForm').addEventListener('submit', function(e) {
+    },
+    {
+        "id": "spam_polite_freelancer",
+        "title": "Dilaporkan Spam - Sopan (Freelancer)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "spam_polite_small_business",
+        "title": "Dilaporkan Spam - Sopan (Bisnis Kecil)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "spam_polite_student",
+        "title": "Dilaporkan Spam - Sopan (Pelajar)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "spam_polite_community_manager",
+        "title": "Dilaporkan Spam - Sopan (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "spam_formal_personal",
+        "title": "Dilaporkan Spam - Formal (Pribadi)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "spam_formal_freelancer",
+        "title": "Dilaporkan Spam - Formal (Freelancer)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "spam_formal_small_business",
+        "title": "Dilaporkan Spam - Formal (Bisnis Kecil)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "spam_formal_student",
+        "title": "Dilaporkan Spam - Formal (Pelajar)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "spam_formal_community_manager",
+        "title": "Dilaporkan Spam - Formal (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "spam_direct_personal",
+        "title": "Dilaporkan Spam - Langsung (Pribadi)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "spam_direct_freelancer",
+        "title": "Dilaporkan Spam - Langsung (Freelancer)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "spam_direct_small_business",
+        "title": "Dilaporkan Spam - Langsung (Bisnis Kecil)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "spam_direct_student",
+        "title": "Dilaporkan Spam - Langsung (Pelajar)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "spam_direct_community_manager",
+        "title": "Dilaporkan Spam - Langsung (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "spam_apologetic_personal",
+        "title": "Dilaporkan Spam - Meminta Maaf (Pribadi)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "spam_apologetic_freelancer",
+        "title": "Dilaporkan Spam - Meminta Maaf (Freelancer)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "spam_apologetic_small_business",
+        "title": "Dilaporkan Spam - Meminta Maaf (Bisnis Kecil)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "spam_apologetic_student",
+        "title": "Dilaporkan Spam - Meminta Maaf (Pelajar)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "spam_apologetic_community_manager",
+        "title": "Dilaporkan Spam - Meminta Maaf (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "spam_urgent_personal",
+        "title": "Dilaporkan Spam - Mendesak (Pribadi)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "spam_urgent_freelancer",
+        "title": "Dilaporkan Spam - Mendesak (Freelancer)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "spam_urgent_small_business",
+        "title": "Dilaporkan Spam - Mendesak (Bisnis Kecil)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "spam_urgent_student",
+        "title": "Dilaporkan Spam - Mendesak (Pelajar)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "spam_urgent_community_manager",
+        "title": "Dilaporkan Spam - Mendesak (Pengelola Komunitas)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "spam_inquiry_personal",
+        "title": "Dilaporkan Spam - Bertanya (Pribadi)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "spam_inquiry_freelancer",
+        "title": "Dilaporkan Spam - Bertanya (Freelancer)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "spam_inquiry_small_business",
+        "title": "Dilaporkan Spam - Bertanya (Bisnis Kecil)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "spam_inquiry_student",
+        "title": "Dilaporkan Spam - Bertanya (Pelajar)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "spam_inquiry_community_manager",
+        "title": "Dilaporkan Spam - Bertanya (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya menulis untuk mengajukan banding atas penangguhan akun saya, {phoneNumber}, yang dilaporkan sebagai spam.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Dilaporkan Spam.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "permanent_polite_personal",
+        "title": "Banned Permanen - Sopan (Pribadi)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_polite_freelancer",
+        "title": "Banned Permanen - Sopan (Freelancer)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_polite_small_business",
+        "title": "Banned Permanen - Sopan (Bisnis Kecil)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_polite_student",
+        "title": "Banned Permanen - Sopan (Pelajar)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_polite_community_manager",
+        "title": "Banned Permanen - Sopan (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_formal_personal",
+        "title": "Banned Permanen - Formal (Pribadi)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_formal_freelancer",
+        "title": "Banned Permanen - Formal (Freelancer)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_formal_small_business",
+        "title": "Banned Permanen - Formal (Bisnis Kecil)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_formal_student",
+        "title": "Banned Permanen - Formal (Pelajar)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_formal_community_manager",
+        "title": "Banned Permanen - Formal (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "permanent_direct_personal",
+        "title": "Banned Permanen - Langsung (Pribadi)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "permanent_direct_freelancer",
+        "title": "Banned Permanen - Langsung (Freelancer)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "permanent_direct_small_business",
+        "title": "Banned Permanen - Langsung (Bisnis Kecil)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "permanent_direct_student",
+        "title": "Banned Permanen - Langsung (Pelajar)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "permanent_direct_community_manager",
+        "title": "Banned Permanen - Langsung (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "permanent_apologetic_personal",
+        "title": "Banned Permanen - Meminta Maaf (Pribadi)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "permanent_apologetic_freelancer",
+        "title": "Banned Permanen - Meminta Maaf (Freelancer)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "permanent_apologetic_small_business",
+        "title": "Banned Permanen - Meminta Maaf (Bisnis Kecil)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "permanent_apologetic_student",
+        "title": "Banned Permanen - Meminta Maaf (Pelajar)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "permanent_apologetic_community_manager",
+        "title": "Banned Permanen - Meminta Maaf (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "permanent_urgent_personal",
+        "title": "Banned Permanen - Mendesak (Pribadi)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "permanent_urgent_freelancer",
+        "title": "Banned Permanen - Mendesak (Freelancer)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "permanent_urgent_small_business",
+        "title": "Banned Permanen - Mendesak (Bisnis Kecil)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "permanent_urgent_student",
+        "title": "Banned Permanen - Mendesak (Pelajar)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "permanent_urgent_community_manager",
+        "title": "Banned Permanen - Mendesak (Pengelola Komunitas)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "permanent_inquiry_personal",
+        "title": "Banned Permanen - Bertanya (Pribadi)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "permanent_inquiry_freelancer",
+        "title": "Banned Permanen - Bertanya (Freelancer)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "permanent_inquiry_small_business",
+        "title": "Banned Permanen - Bertanya (Bisnis Kecil)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "permanent_inquiry_student",
+        "title": "Banned Permanen - Bertanya (Pelajar)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "permanent_inquiry_community_manager",
+        "title": "Banned Permanen - Bertanya (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Saya mengajukan permohonan banding atas keputusan pemblokiran permanen terhadap akun WhatsApp saya, {phoneNumber}.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Permanen.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "temporary_polite_personal",
+        "title": "Banned Sementara - Sopan (Pribadi)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_polite_freelancer",
+        "title": "Banned Sementara - Sopan (Freelancer)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_polite_small_business",
+        "title": "Banned Sementara - Sopan (Bisnis Kecil)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_polite_student",
+        "title": "Banned Sementara - Sopan (Pelajar)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_polite_community_manager",
+        "title": "Banned Sementara - Sopan (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_formal_personal",
+        "title": "Banned Sementara - Formal (Pribadi)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_formal_freelancer",
+        "title": "Banned Sementara - Formal (Freelancer)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_formal_small_business",
+        "title": "Banned Sementara - Formal (Bisnis Kecil)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_formal_student",
+        "title": "Banned Sementara - Formal (Pelajar)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_formal_community_manager",
+        "title": "Banned Sementara - Formal (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "temporary_direct_personal",
+        "title": "Banned Sementara - Langsung (Pribadi)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "temporary_direct_freelancer",
+        "title": "Banned Sementara - Langsung (Freelancer)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "temporary_direct_small_business",
+        "title": "Banned Sementara - Langsung (Bisnis Kecil)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "temporary_direct_student",
+        "title": "Banned Sementara - Langsung (Pelajar)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "temporary_direct_community_manager",
+        "title": "Banned Sementara - Langsung (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "temporary_apologetic_personal",
+        "title": "Banned Sementara - Meminta Maaf (Pribadi)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "temporary_apologetic_freelancer",
+        "title": "Banned Sementara - Meminta Maaf (Freelancer)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "temporary_apologetic_small_business",
+        "title": "Banned Sementara - Meminta Maaf (Bisnis Kecil)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "temporary_apologetic_student",
+        "title": "Banned Sementara - Meminta Maaf (Pelajar)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "temporary_apologetic_community_manager",
+        "title": "Banned Sementara - Meminta Maaf (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "temporary_urgent_personal",
+        "title": "Banned Sementara - Mendesak (Pribadi)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "temporary_urgent_freelancer",
+        "title": "Banned Sementara - Mendesak (Freelancer)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "temporary_urgent_small_business",
+        "title": "Banned Sementara - Mendesak (Bisnis Kecil)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "temporary_urgent_student",
+        "title": "Banned Sementara - Mendesak (Pelajar)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "temporary_urgent_community_manager",
+        "title": "Banned Sementara - Mendesak (Pengelola Komunitas)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "temporary_inquiry_personal",
+        "title": "Banned Sementara - Bertanya (Pribadi)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "temporary_inquiry_freelancer",
+        "title": "Banned Sementara - Bertanya (Freelancer)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "temporary_inquiry_small_business",
+        "title": "Banned Sementara - Bertanya (Bisnis Kecil)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "temporary_inquiry_student",
+        "title": "Banned Sementara - Bertanya (Pelajar)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "temporary_inquiry_community_manager",
+        "title": "Banned Sementara - Bertanya (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp saya {phoneNumber} saat ini ditangguhkan untuk sementara waktu, dan saya ingin meminta klarifikasi.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Banned Sementara.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "business_polite_personal",
+        "title": "Akun Bisnis - Sopan (Pribadi)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_polite_freelancer",
+        "title": "Akun Bisnis - Sopan (Freelancer)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_polite_small_business",
+        "title": "Akun Bisnis - Sopan (Bisnis Kecil)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_polite_student",
+        "title": "Akun Bisnis - Sopan (Pelajar)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_polite_community_manager",
+        "title": "Akun Bisnis - Sopan (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya mohon Anda dapat meninjau kembali kasus saya. Terima kasih atas perhatian Anda.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_formal_personal",
+        "title": "Akun Bisnis - Formal (Pribadi)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_formal_freelancer",
+        "title": "Akun Bisnis - Formal (Freelancer)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_formal_small_business",
+        "title": "Akun Bisnis - Formal (Bisnis Kecil)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_formal_student",
+        "title": "Akun Bisnis - Formal (Pelajar)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_formal_community_manager",
+        "title": "Akun Bisnis - Formal (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Dengan hormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya memohon kebijaksanaan Anda untuk meninjau kembali dan memulihkan akun saya.",
+            "salutation": "Hormat saya,"
+        }
+    },
+    {
+        "id": "business_direct_personal",
+        "title": "Akun Bisnis - Langsung (Pribadi)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "business_direct_freelancer",
+        "title": "Akun Bisnis - Langsung (Freelancer)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "business_direct_small_business",
+        "title": "Akun Bisnis - Langsung (Bisnis Kecil)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "business_direct_student",
+        "title": "Akun Bisnis - Langsung (Pelajar)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "business_direct_community_manager",
+        "title": "Akun Bisnis - Langsung (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Yth. Tim WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Harap segera aktifkan kembali akun saya.",
+            "salutation": "Terima kasih,"
+        }
+    },
+    {
+        "id": "business_apologetic_personal",
+        "title": "Akun Bisnis - Meminta Maaf (Pribadi)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "business_apologetic_freelancer",
+        "title": "Akun Bisnis - Meminta Maaf (Freelancer)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "business_apologetic_small_business",
+        "title": "Akun Bisnis - Meminta Maaf (Bisnis Kecil)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "business_apologetic_student",
+        "title": "Akun Bisnis - Meminta Maaf (Pelajar)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "business_apologetic_community_manager",
+        "title": "Akun Bisnis - Meminta Maaf (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Kepada Tim WhatsApp yang terhormat,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Mohon berikan saya kesempatan kedua. Saya bersedia mematuhi semua panduan Anda.",
+            "salutation": "Dengan penyesalan,"
+        }
+    },
+    {
+        "id": "business_urgent_personal",
+        "title": "Akun Bisnis - Mendesak (Pribadi)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "business_urgent_freelancer",
+        "title": "Akun Bisnis - Mendesak (Freelancer)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "business_urgent_small_business",
+        "title": "Akun Bisnis - Mendesak (Bisnis Kecil)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "business_urgent_student",
+        "title": "Akun Bisnis - Mendesak (Pelajar)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "business_urgent_community_manager",
+        "title": "Akun Bisnis - Mendesak (Pengelola Komunitas)",
+        "details": {
+            "greeting": "URGENT: Kepada Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Kami mohon Anda memprioritaskan peninjauan ini untuk memulihkan layanan kami sesegera mungkin.",
+            "salutation": "Hormat kami,"
+        }
+    },
+    {
+        "id": "business_inquiry_personal",
+        "title": "Akun Bisnis - Bertanya (Pribadi)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya menggunakan akun ini untuk komunikasi pribadi dengan keluarga dan teman. Saya yakin tidak ada pelanggaran yang disengaja.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "business_inquiry_freelancer",
+        "title": "Akun Bisnis - Bertanya (Freelancer)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Sebagai seorang freelancer, saya menggunakan WhatsApp untuk berkoordinasi dengan klien. Akun ini sangat penting bagi pekerjaan saya.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "business_inquiry_small_business",
+        "title": "Akun Bisnis - Bertanya (Bisnis Kecil)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Bisnis kecil saya sangat bergantung pada WhatsApp untuk berinteraksi dengan pelanggan. Kami selalu berusaha mematuhi kebijakan.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "business_inquiry_student",
+        "title": "Akun Bisnis - Bertanya (Pelajar)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya seorang pelajar dan menggunakan WhatsApp untuk grup belajar dan komunikasi dengan teman-teman sekelas.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    {
+        "id": "business_inquiry_community_manager",
+        "title": "Akun Bisnis - Bertanya (Pengelola Komunitas)",
+        "details": {
+            "greeting": "Halo Tim Dukungan WhatsApp,",
+            "opening": "Akun WhatsApp Business kami dengan nomor {phoneNumber} telah ditangguhkan, yang berdampak pada komunikasi kami.",
+            "reason": "Alasan penangguhan yang saya pahami adalah terkait: Akun Bisnis.",
+            "clarification": "Saya mengelola komunitas dan menggunakan WhatsApp untuk menyebarkan informasi kepada anggota yang telah setuju untuk dihubungi.",
+            "closing": "Saya berharap dapat segera menggunakan akun saya kembali. Terima kasih atas bantuannya.",
+            "salutation": "Salam,"
+        }
+    },
+    { "id": 'appeal_denied', 'title': 'Banding Sebelumnya Ditolak', 'details': { 'greeting': 'Dengan hormat,', 'opening': 'Saya menulis untuk mengajukan banding kembali atas keputusan untuk tetap menangguhkan akun WhatsApp saya, {phoneNumber}, setelah peninjauan sebelumnya.', 'reason': 'Saya merasa mungkin ada informasi tambahan yang dapat membantu kasus saya.', 'clarification': 'Saya telah menjadi pengguna setia selama bertahun-tahun dan akun ini sangat vital. {additionalInfo}', 'closing': 'Saya dengan rendah hati meminta peninjauan kedua atas kasus saya. Saya sangat berharap atas pengertian Anda.', 'salutation': 'Hormat saya,' } },
+    { "id": 'new_number_issue', 'title': 'Masalah Nomor Baru/Daur Ulang', 'details': { 'greeting': 'Halo Tim WhatsApp,', 'opening': 'Saya baru saja mengaktifkan nomor telepon baru, {phoneNumber}, dan menemukan bahwa nomor ini telah diblokir di WhatsApp.', 'reason': 'Saya yakin pemblokiran ini terkait dengan aktivitas pemilik nomor sebelumnya.', 'clarification': 'Saya adalah pemilik baru yang sah dari nomor ini dan tidak terkait dengan aktivitas sebelumnya. Saya dapat memberikan bukti kepemilikan jika diperlukan.', 'closing': 'Mohon hapus pemblokiran dari nomor ini agar saya dapat membuat akun baru.', 'salutation': 'Salam,' } }
+];
+
+        // --- FUNGSI UTAMA ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set tanggal hari ini sebagai default
+            document.getElementById('banDate').valueAsDate = new Date();
+
+            // Panggil fungsi untuk mengisi dropdown template
+            populateTemplateSelector();
+
+            // Tambahkan event listener untuk form
+            document.getElementById('appealForm').addEventListener('submit', handleFormSubmit);
+        });
+
+        /**
+         * Mengisi dropdown dengan opsi template dari templateConfigs.
+         */
+        function populateTemplateSelector() {
+            const selector = document.getElementById('templateSelector');
+            templateConfigs.forEach(template => {
+                const option = document.createElement('option');
+                option.value = template.id;
+                option.textContent = template.title;
+                selector.appendChild(option);
+            });
+        }
+
+        /**
+         * Menangani submit form, membuat, dan menampilkan laporan.
+         */
+        function handleFormSubmit(e) {
             e.preventDefault();
             
-            if (!selectedTemplate) {
+            const selectedTemplateId = document.getElementById('templateSelector').value;
+            if (!selectedTemplateId || selectedTemplateId === 'Pilih salah satu dari 100+ template...') {
                 alert('Pilih salah satu template terlebih dahulu');
                 return;
             }
+
+            // Dapatkan konfigurasi template yang dipilih
+            const templateConfig = templateConfigs.find(t => t.id === selectedTemplateId);
             
-            // Get form values
-            const phoneNumber = document.getElementById('phoneNumber').value;
-            const email = document.getElementById('email').value;
-            const banDate = document.getElementById('banDate').value;
-            const fullName = document.getElementById('fullName').value;
-            const additionalInfo = document.getElementById('additionalInfo').value;
+            // Kumpulkan data dari form
+            const formData = {
+                phoneNumber: document.getElementById('phoneNumber').value,
+                email: document.getElementById('email').value,
+                banDate: document.getElementById('banDate').value,
+                fullName: document.getElementById('fullName').value,
+                additionalInfo: document.getElementById('additionalInfo').value,
+                name: document.getElementById('fullName').value || 'Pengguna WhatsApp',
+                formattedDate: new Date(document.getElementById('banDate').value).toLocaleDateString('id-ID', {
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                })
+            };
             
-            // Format date
-            const formattedDate = new Date(banDate).toLocaleDateString('id-ID', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-            });
+            // Buat teks laporan
+            const reportText = generateAppealText(templateConfig, formData);
             
-            // Generate report based on selected template
-            let reportText = '';
-            
-            switch(selectedTemplate) {
-                case 'spam':
-                    reportText = generateSpamTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
-                    break;
-                case 'permanent':
-                    reportText = generatePermanentTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
-                    break;
-                case 'temporary':
-                    reportText = generateTemporaryTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
-                    break;
-                case 'business':
-                    reportText = generateBusinessTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
-                    break;
-                case 'broadcast':
-                    reportText = generateBroadcastTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
-                    break;
-                case 'appeal':
-                    reportText = generateAppealTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
-                    break;
-            }
-            
-            // Display report
+            // Tampilkan laporan
             document.getElementById('reportOutput').textContent = reportText;
             document.getElementById('previewContainer').style.display = 'block';
             
-            // Scroll to preview
+            // Scroll ke pratinjau
             document.getElementById('previewContainer').scrollIntoView({ behavior: 'smooth' });
-        });
-        
-        function generateSpamTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
-            const name = fullName || 'Pengguna WhatsApp';
-            
-            return `Kepada Tim Dukungan WhatsApp,
+        }
 
-Saya menulis email ini untuk mengajukan banding atas pembatasan yang dikenakan pada nomor WhatsApp saya ${phoneNumber} karena dilaporkan sebagai spam.
+        /**
+         * Membuat teks banding berdasarkan konfigurasi dan data form.
+         * @param {object} config - Objek konfigurasi template.
+         * @param {object} data - Objek data dari form.
+         * @returns {string} Teks banding yang sudah diformat.
+         */
+        function generateAppealText(config, data) {
+            // Ganti placeholder di dalam template
+            const replacePlaceholders = (text) => {
+                return text.replace(/{phoneNumber}/g, data.phoneNumber)
+                           .replace(/{email}/g, data.email)
+                           .replace(/{formattedDate}/g, data.formattedDate)
+                           .replace(/{name}/g, data.name)
+                           .replace(/{additionalInfo}/g, data.additionalInfo || 'Tidak ada informasi tambahan.');
+            };
 
-**Informasi Akun:**
-- Nomor Telepon: ${phoneNumber}
-- Alamat Email Terkait: ${email}
-- Nama: ${name}
+            const details = config.details;
+            let content = `${replacePlaceholders(details.greeting)}\n\n`;
+            content += `${replacePlaceholders(details.opening)}\n\n`;
+            content += `**Detail Akun:**\n`;
+            content += `- Nomor Telepon: ${data.phoneNumber}\n`;
+            content += `- Email Terkait: ${data.email}\n`;
+            if (data.fullName) content += `- Nama: ${data.fullName}\n\n`;
+            else content += `\n`;
 
-**Detail Pembatasan:**
-- Jenis Pembatasan: Dilaporkan sebagai Spam
-- Tanggal Terkena Pembatasan: ${formattedDate}
+            content += `**Alasan Banding:**\n`;
+            content += `${replacePlaceholders(details.reason)}\n\n`;
+            content += `**Klarifikasi:**\n`;
+            content += `${replacePlaceholders(details.clarification)}\n\n`;
+            content += `**Permohonan:**\n`;
+            content += `${replacePlaceholders(details.closing)}\n\n`;
+            content += `${replacePlaceholders(details.salutation)}\n`;
+            content += `${data.name}\n`;
 
-**Penjelasan:**
-Saya adalah pengguna WhatsApp yang mematuhi semua syarat dan ketentuan. Saya menggunakan WhatsApp untuk berkomunikasi dengan ${additionalInfo || 'teman, keluarga, dan rekan kerja'}.
-
-Saya yakin bahwa laporan spam ini adalah kesalahan atau dilakukan tanpa alasan yang jelas. Saya tidak pernah mengirim konten spam, penipuan, atau pesan yang tidak diinginkan kepada siapapun.
-
-**Permohonan:**
-Saya mohon dengan hormat untuk dilakukan peninjauan ulang terhadap pembatasan ini. Saya bersedia memberikan informasi tambahan atau klarifikasi lebih lanjut jika diperlukan.
-
-Terima kasih atas perhatian dan waktu yang diberikan.
-
-Hormat saya,
-${name}
-[${phoneNumber}]
-`;
+            return content;
         }
         
-        function generatePermanentTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
-            const name = fullName || 'Pengguna WhatsApp';
-            
-            return `Kepada Tim Dukungan WhatsApp,
-
-Dengan hormat, saya mengajukan banding atas keputusan pemblokiran permanen pada akun WhatsApp saya ${phoneNumber}.
-
-**Informasi Akun:**
-- Nomor Telepon: ${phoneNumber}
-- Alamat Email Terkait: ${email}
-- Nama: ${name}
-
-**Detail Pembatasan:**
-- Jenis Pembatasan: Blokir Permanen
-- Tanggal Terkena Pembatasan: ${formattedDate}
-
-**Penjelasan:**
-Saya telah menjadi pengguna WhatsApp yang patuh selama bertahun-tahun. ${additionalInfo || 'Saya menggunakan WhatsApp terutama untuk komunikasi pribadi dan profesional.'}
-
-Saya sangat terkejut ketika mengetahui akun saya diblokir secara permanen. Saya yakin tidak melanggar syarat dan ketentuan WhatsApp, dan kemungkinan terjadi kesalahan atau misunderstanding.
-
-Saya sangat bergantung pada WhatsApp untuk ${additionalInfo ? 'komunikasi bisnis dan pribadi' : 'berkomunikasi dengan keluarga, teman, dan rekan kerja'}.
-
-**Permohonan:**
-Saya memohon dengan sangat untuk dilakukan peninjauan ulang terhadap keputusan ini. Saya bersedia mematuhi semua kebijakan WhatsApp dan memberikan jaminan bahwa tidak akan terjadi pelanggaran di masa depan.
-
-Terima kasih atas pertimbangan dan waktu Anda.
-
-Hormat saya,
-${name}
-[${phoneNumber}]
-`;
-        }
-        
-        function generateTemporaryTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
-            const name = fullName || 'Pengguna WhatsApp';
-            
-            return `Kepada Tim Dukungan WhatsApp,
-
-Saya menulis email ini mengenai pembatasan sementara yang dikenakan pada nomor WhatsApp saya ${phoneNumber}.
-
-**Informasi Akun:**
-- Nomor Telepon: ${phoneNumber}
-- Alamat Email Terkait: ${email}
-- Nama: ${name}
-
-**Detail Pembatasan:**
-- Jenis Pembatasan: Blokir Sementara
-- Tanggal Terkena Pembatasan: ${formattedDate}
-
-**Penjelasan:**
-Saya memahami bahwa WhatsApp memberlakukan pembatasan sementara untuk melindungi pengguna. Namun, saya yakin bahwa pembatasan ini terjadi karena kesalahan atau misunderstanding.
-
-${additionalInfo || 'Saya menggunakan WhatsApp untuk keperluan pribadi dan tidak pernah menyalahgunakan platform ini.'}
-
-Saya telah memeriksa aktivitas akun saya dan tidak menemukan pelanggaran terhadap syarat dan ketentuan WhatsApp.
-
-**Permohonan:**
-Saya mohon dengan hormat untuk dilakukan peninjauan terhadap pembatasan ini. Jika ada pelanggaran yang tidak saya sadari, saya akan sangat berterima kasih jika dapat diberi tahu agar dapat menghindarinya di masa depan.
-
-Terima kasih atas bantuan dan perhatiannya.
-
-Hormat saya,
-${name}
-[${phoneNumber}]
-`;
-        }
-        
-        function generateBusinessTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
-            const name = fullName || 'Pemilik Bisnis';
-            
-            return `Kepada Tim Dukungan WhatsApp,
-
-Saya menulis email ini untuk mengajukan banding atas pembatasan yang dikenakan pada akun WhatsApp Business saya ${phoneNumber}.
-
-**Informasi Akun:**
-- Nomor Telepon: ${phoneNumber}
-- Alamat Email Terkait: ${email}
-- Nama: ${name}
-- Tipe Akun: WhatsApp Business
-
-**Detail Pembatasan:**
-- Tanggal Terkena Pembatasan: ${formattedDate}
-
-**Tentang Bisnis:**
-${additionalInfo || 'Saya menggunakan WhatsApp Business untuk berkomunikasi dengan pelanggan, memberikan informasi produk, dan dukungan pelanggan.'}
-
-Saya telah mematuhi semua pedoman WhatsApp Business dan tidak pernah melanggar syarat dan ketentuan.
-
-**Dampak Pembatasan:**
-Pembatasan ini sangat memengaruhi operasional bisnis saya karena WhatsApp Business adalah saluran komunikasi utama dengan pelanggan.
-
-**Permohonan:**
-Saya mohon dengan hormat untuk dilakukan peninjauan ulang terhadap pembatasan ini. Saya bersedia memberikan informasi tambahan tentang bisnis saya jika diperlukan.
-
-Saya berjanji untuk terus mematuhi semua kebijakan WhatsApp Business jika akun saya dipulihkan.
-
-Terima kasih atas perhatian dan pertimbangan Anda.
-
-Hormat saya,
-${name}
-[${phoneNumber}]
-`;
-        }
-        
-        function generateBroadcastTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
-            const name = fullName || 'Pengguna WhatsApp';
-            
-            return `Kepada Tim Dukungan WhatsApp,
-
-Saya menulis email ini untuk mengajukan banding atas pembatasan yang dikenakan pada nomor WhatsApp saya ${phoneNumber} terkait penggunaan fitur broadcast.
-
-**Informasi Akun:**
-- Nomor Telepon: ${phoneNumber}
-- Alamat Email Terkait: ${email}
-- Nama: ${name}
-
-**Detail Pembatasan:**
-- Tanggal Terkena Pembatasan: ${formattedDate}
-
-**Penjelasan:**
-Saya menggunakan fitur broadcast untuk ${additionalInfo || 'mengirim informasi penting kepada kelompok kontak yang telah menyetujui untuk menerima pesan dari saya.'}
-
-Saya selalu memastikan bahwa:
-1. Penerima pesan broadcast adalah kontak yang telah menyetujui komunikasi
-2. Pesan yang dikirim relevan dan tidak spam
-3. Saya menghormati permintaan berhenti berlangganan
-
-Saya yakin bahwa saya tidak melanggar pedoman broadcast WhatsApp dan pembatasan ini mungkin terjadi karena kesalahan atau laporan yang tidak tepat.
-
-**Permohonan:**
-Saya mohon dengan hormat untuk dilakukan peninjauan ulang terhadap pembatasan ini. Saya bersedia menyesuaikan praktik penggunaan broadcast sesuai dengan panduan yang diberikan.
-
-Terima kasih atas waktu dan pertimbangan Anda.
-
-Hormat saya,
-${name}
-[${phoneNumber}]
-`;
-        }
-        
-        function generateAppealTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
-            const name = fullName || 'Pengguna WhatsApp';
-            
-            return `Kepada Tim Dukungan WhatsApp,
-
-Saya menulis email ini sebagai banding atas penolakan sebelumnya terhadap permohonan saya untuk memulihkan akun WhatsApp ${phoneNumber}.
-
-**Informasi Akun:**
-- Nomor Telepon: ${phoneNumber}
-- Alamat Email Terkait: ${email}
-- Nama: ${name}
-
-**Detail:**
-- Tanggal Pembatasan Awal: ${formattedDate}
-- Banding sebelumnya ditolak pada: [Tanggal penolakan sebelumnya]
-
-**Penjelasan:**
-Saya memahami bahwa tim WhatsApp telah meninjau banding saya sebelumnya dan memutuskan untuk menolaknya. Namun, saya masih yakin bahwa pembatasan ini adalah kesalahan atau ada informasi tambahan yang dapat mengubah keputusan.
-
-${additionalInfo || 'Saya telah menggunakan WhatsApp selama bertahun-tahun tanpa masalah dan sangat bergantung pada platform ini untuk komunikasi sehari-hari.'}
-
-Saya bersedia untuk:
-1. Memberikan informasi tambahan apa pun yang diperlukan
-2. Menandatangani pernyataan kepatuhan terhadap syarat dan ketentuan
-3. Mengikuti panduan penggunaan WhatsApp dengan ketat di masa depan
-
-**Permohonan:**
-Saya mohon dengan sangat untuk dilakukan peninjauan ulang yang mendalam terhadap kasus saya. Kehilangan akses ke akun WhatsApp telah menyebabkan kesulitan signifikan dalam komunikasi saya.
-
-Terima kasih atas pertimbangan dan waktu Anda yang berharga.
-
-Hormat saya,
-${name}
-[${phoneNumber}]
-`;
-        }
-        
+        /**
+         * Menyalin teks laporan ke clipboard.
+         */
         function copyToClipboard() {
             const reportText = document.getElementById('reportOutput').textContent;
             navigator.clipboard.writeText(reportText).then(() => {
@@ -620,17 +1799,15 @@ ${name}
             });
         }
         
+        /**
+         * Mereset form dan menyembunyikan pratinjau.
+         */
         function resetForm() {
             document.getElementById('appealForm').reset();
             document.getElementById('previewContainer').style.display = 'none';
-            selectedTemplate = '';
+            document.getElementById('templateSelector').selectedIndex = 0;
             
-            // Remove active class from all templates
-            document.querySelectorAll('.template-card').forEach(card => {
-                card.classList.remove('active-template');
-            });
-            
-            // Scroll to top
+            // Scroll ke atas
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     </script>

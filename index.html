@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template Banding WhatsApp</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --whatsapp-green: #25D366;
+            --whatsapp-dark: #128C7E;
+            --whatsapp-light: #DCF8C6;
+            --whatsapp-blue: #34B7F1;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #3d464d;
+            padding-bottom: 50px;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--whatsapp-green) 0%, var(--whatsapp-dark) 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background-color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .app-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .template-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+        }
+        
+        .template-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            border-color: var(--whatsapp-green);
+        }
+        
+        .template-card.selected {
+            border-color: var(--whatsapp-green);
+            background-color: rgba(37, 211, 102, 0.05);
+        }
+        
+        .template-icon {
+            font-size: 2rem;
+            color: var(--whatsapp-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .btn-whatsapp {
+            background-color: var(--whatsapp-green);
+            color: white;
+            font-weight: bold;
+            padding: 0.7rem 2rem;
+            border-radius: 50px;
+            border: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-whatsapp:hover {
+            background-color: var(--whatsapp-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(18, 140, 126, 0.3);
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            background-color: var(--whatsapp-dark);
+            color: white;
+            text-align: center;
+            line-height: 35px;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .requirement-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--whatsapp-green);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .report-text {
+            white-space: pre-wrap;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+        
+        .template-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--whatsapp-blue);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        footer {
+            background-color: #3d464d;
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .preview-container {
+            display: none;
+        }
+        
+        .active-template {
+            background-color: rgba(37, 211, 102, 0.1) !important;
+            border: 2px solid var(--whatsapp-green) !important;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fab fa-whatsapp me-2"></i>Template Banding WhatsApp
+            </a>
+        </div>
+    </nav>
+
+    <div class="header text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold">Template Ajuan Banding WhatsApp</h1>
+            <p class="lead">Pilih template yang sesuai dengan jenis banned yang Anda alami</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="app-container">
+                    <h3><span class="step-number">1</span>Pilih Jenis Banned & Template</h3>
+                    <p class="text-muted">Pilih template yang paling sesuai dengan kondisi banned Anda</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <div class="template-card" onclick="selectTemplate('spam')" id="spam-template">
+                                <div class="template-icon">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                </div>
+                                <h5>Dilaporkan Spam</h5>
+                                <p>Template untuk akun yang dilaporkan sebagai spam oleh pengguna lain</p>
+                                <div class="template-badge">Paling Umum</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="template-card" onclick="selectTemplate('permanent')" id="permanent-template">
+                                <div class="template-icon">
+                                    <i class="fas fa-ban"></i>
+                                </div>
+                                <h5>Banned Permanen</h5>
+                                <p>Template untuk akun yang terkena banned permanen dari WhatsApp</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="template-card" onclick="selectTemplate('temporary')" id="temporary-template">
+                                <div class="template-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <h5>Banned Sementara</h5>
+                                <p>Template untuk akun yang terkena banned sementara</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="template-card" onclick="selectTemplate('business')" id="business-template">
+                                <div class="template-icon">
+                                    <i class="fas fa-briefcase"></i>
+                                </div>
+                                <h5>Akun Bisnis</h5>
+                                <p>Template khusus untuk akun WhatsApp Business yang terkena banned</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="template-card" onclick="selectTemplate('broadcast')" id="broadcast-template">
+                                <div class="template-icon">
+                                    <i class="fas fa-bullhorn"></i>
+                                </div>
+                                <h5>Penyalahgunaan Broadcast</h5>
+                                <p>Template untuk akun yang terkena banned karena penggunaan broadcast</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="template-card" onclick="selectTemplate('appeal')" id="appeal-template">
+                                <div class="template-icon">
+                                    <i class="fas fa-handshake"></i>
+                                </div>
+                                <h5>Banding Penolakan</h5>
+                                <p>Template untuk mengajukan banding kembali setelah ditolak</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="app-container">
+                    <h3><span class="step-number">2</span>Isi Informasi Akun</h3>
+                    <p class="text-muted">Lengkapi data akun WhatsApp Anda yang terkena banned</p>
+                    
+                    <div class="requirement-box">
+                        <h6><i class="fas fa-info-circle me-2"></i>Persyaratan:</h6>
+                        <ul class="mb-0">
+                            <li>Pastikan informasi yang diberikan akurat dan valid</li>
+                            <li>Gunakan email aktif yang terkait dengan akun WhatsApp Anda</li>
+                            <li>Siapkan informasi tambahan jika diminta oleh WhatsApp</li>
+                        </ul>
+                    </div>
+                    
+                    <form id="appealForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="phoneNumber" class="form-label">Nomor WhatsApp yang Dibanned</label>
+                                    <input type="text" class="form-control" id="phoneNumber" placeholder="Contoh: +628123456789" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Terkait Akun WhatsApp</label>
+                                    <input type="email" class="form-control" id="email" placeholder="nama@email.com" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="banDate" class="form-label">Tanggal Terkena Banned</label>
+                                    <input type="date" class="form-control" id="banDate" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="fullName" class="form-label">Nama Lengkap (Opsional)</label>
+                                    <input type="text" class="form-control" id="fullName" placeholder="Nama lengkap Anda">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="additionalInfo" class="form-label">Informasi Tambahan</label>
+                            <textarea class="form-control" id="additionalInfo" rows="3" placeholder="Jelaskan aktivitas Anda sebelum terkena banned, jenis akun (personal/bisnis), dll."></textarea>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                            <label class="form-check-label" for="agreeTerms">Saya menyatakan bahwa informasi yang saya berikan adalah benar dan akan digunakan sesuai kebijakan WhatsApp</label>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-whatsapp">Buat Laporan Banding</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="app-container preview-container" id="previewContainer">
+                    <h3><span class="step-number">3</span>Pratinjau Laporan Banding</h3>
+                    <p class="text-muted">Salin teks di bawah ini dan ikuti petunjuk pengajuan banding</p>
+                    
+                    <div class="report-text" id="reportOutput"></div>
+                    
+                    <div class="mt-4">
+                        <h5><i class="fas fa-info-circle me-2"></i>Petunjuk Pengajuan Banding:</h5>
+                        <ol>
+                            <li>Salin seluruh teks laporan banding di atas</li>
+                            <li>Email ke WhatsApp support di: support@whatsapp.com</li>
+                            <li>Atau hubungi WhatsApp melalui fitur Bantuan di aplikasi</li>
+                            <li>Tunggu respon dari tim WhatsApp dalam 3-5 hari kerja</li>
+                            <li>Bersabarlah dan jangan mengirim multiple request</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button class="btn btn-whatsapp" onclick="copyToClipboard()">
+                            <i class="fas fa-copy me-2"></i>Salin ke Clipboard
+                        </button>
+                        <button class="btn btn-outline-secondary ms-2" onclick="resetForm()">
+                            <i class="fas fa-redo me-2"></i>Buat Laporan Baru
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center">
+        <div class="container">
+            <p>Layanan ini tidak berafiliasi dengan WhatsApp Inc. Kami hanya membantu membuat template laporan banding.</p>
+            <p>WhatsApp adalah merek dagang terdaftar dari WhatsApp Inc.</p>
+        </div>
+    </footer>
+
+    <script>
+        let selectedTemplate = '';
+        
+        // Set today's date as default
+        document.getElementById('banDate').valueAsDate = new Date();
+        
+        function selectTemplate(templateType) {
+            selectedTemplate = templateType;
+            
+            // Remove active class from all templates
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.classList.remove('active-template');
+            });
+            
+            // Add active class to selected template
+            document.getElementById(templateType + '-template').classList.add('active-template');
+        }
+        
+        document.getElementById('appealForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedTemplate) {
+                alert('Pilih salah satu template terlebih dahulu');
+                return;
+            }
+            
+            // Get form values
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const email = document.getElementById('email').value;
+            const banDate = document.getElementById('banDate').value;
+            const fullName = document.getElementById('fullName').value;
+            const additionalInfo = document.getElementById('additionalInfo').value;
+            
+            // Format date
+            const formattedDate = new Date(banDate).toLocaleDateString('id-ID', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Generate report based on selected template
+            let reportText = '';
+            
+            switch(selectedTemplate) {
+                case 'spam':
+                    reportText = generateSpamTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
+                    break;
+                case 'permanent':
+                    reportText = generatePermanentTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
+                    break;
+                case 'temporary':
+                    reportText = generateTemporaryTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
+                    break;
+                case 'business':
+                    reportText = generateBusinessTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
+                    break;
+                case 'broadcast':
+                    reportText = generateBroadcastTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
+                    break;
+                case 'appeal':
+                    reportText = generateAppealTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo);
+                    break;
+            }
+            
+            // Display report
+            document.getElementById('reportOutput').textContent = reportText;
+            document.getElementById('previewContainer').style.display = 'block';
+            
+            // Scroll to preview
+            document.getElementById('previewContainer').scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        function generateSpamTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
+            const name = fullName || 'Pengguna WhatsApp';
+            
+            return `Kepada Tim Dukungan WhatsApp,
+
+Saya menulis email ini untuk mengajukan banding atas pembatasan yang dikenakan pada nomor WhatsApp saya ${phoneNumber} karena dilaporkan sebagai spam.
+
+**Informasi Akun:**
+- Nomor Telepon: ${phoneNumber}
+- Alamat Email Terkait: ${email}
+- Nama: ${name}
+
+**Detail Pembatasan:**
+- Jenis Pembatasan: Dilaporkan sebagai Spam
+- Tanggal Terkena Pembatasan: ${formattedDate}
+
+**Penjelasan:**
+Saya adalah pengguna WhatsApp yang mematuhi semua syarat dan ketentuan. Saya menggunakan WhatsApp untuk berkomunikasi dengan ${additionalInfo || 'teman, keluarga, dan rekan kerja'}.
+
+Saya yakin bahwa laporan spam ini adalah kesalahan atau dilakukan tanpa alasan yang jelas. Saya tidak pernah mengirim konten spam, penipuan, atau pesan yang tidak diinginkan kepada siapapun.
+
+**Permohonan:**
+Saya mohon dengan hormat untuk dilakukan peninjauan ulang terhadap pembatasan ini. Saya bersedia memberikan informasi tambahan atau klarifikasi lebih lanjut jika diperlukan.
+
+Terima kasih atas perhatian dan waktu yang diberikan.
+
+Hormat saya,
+${name}
+[${phoneNumber}]
+`;
+        }
+        
+        function generatePermanentTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
+            const name = fullName || 'Pengguna WhatsApp';
+            
+            return `Kepada Tim Dukungan WhatsApp,
+
+Dengan hormat, saya mengajukan banding atas keputusan pemblokiran permanen pada akun WhatsApp saya ${phoneNumber}.
+
+**Informasi Akun:**
+- Nomor Telepon: ${phoneNumber}
+- Alamat Email Terkait: ${email}
+- Nama: ${name}
+
+**Detail Pembatasan:**
+- Jenis Pembatasan: Blokir Permanen
+- Tanggal Terkena Pembatasan: ${formattedDate}
+
+**Penjelasan:**
+Saya telah menjadi pengguna WhatsApp yang patuh selama bertahun-tahun. ${additionalInfo || 'Saya menggunakan WhatsApp terutama untuk komunikasi pribadi dan profesional.'}
+
+Saya sangat terkejut ketika mengetahui akun saya diblokir secara permanen. Saya yakin tidak melanggar syarat dan ketentuan WhatsApp, dan kemungkinan terjadi kesalahan atau misunderstanding.
+
+Saya sangat bergantung pada WhatsApp untuk ${additionalInfo ? 'komunikasi bisnis dan pribadi' : 'berkomunikasi dengan keluarga, teman, dan rekan kerja'}.
+
+**Permohonan:**
+Saya memohon dengan sangat untuk dilakukan peninjauan ulang terhadap keputusan ini. Saya bersedia mematuhi semua kebijakan WhatsApp dan memberikan jaminan bahwa tidak akan terjadi pelanggaran di masa depan.
+
+Terima kasih atas pertimbangan dan waktu Anda.
+
+Hormat saya,
+${name}
+[${phoneNumber}]
+`;
+        }
+        
+        function generateTemporaryTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
+            const name = fullName || 'Pengguna WhatsApp';
+            
+            return `Kepada Tim Dukungan WhatsApp,
+
+Saya menulis email ini mengenai pembatasan sementara yang dikenakan pada nomor WhatsApp saya ${phoneNumber}.
+
+**Informasi Akun:**
+- Nomor Telepon: ${phoneNumber}
+- Alamat Email Terkait: ${email}
+- Nama: ${name}
+
+**Detail Pembatasan:**
+- Jenis Pembatasan: Blokir Sementara
+- Tanggal Terkena Pembatasan: ${formattedDate}
+
+**Penjelasan:**
+Saya memahami bahwa WhatsApp memberlakukan pembatasan sementara untuk melindungi pengguna. Namun, saya yakin bahwa pembatasan ini terjadi karena kesalahan atau misunderstanding.
+
+${additionalInfo || 'Saya menggunakan WhatsApp untuk keperluan pribadi dan tidak pernah menyalahgunakan platform ini.'}
+
+Saya telah memeriksa aktivitas akun saya dan tidak menemukan pelanggaran terhadap syarat dan ketentuan WhatsApp.
+
+**Permohonan:**
+Saya mohon dengan hormat untuk dilakukan peninjauan terhadap pembatasan ini. Jika ada pelanggaran yang tidak saya sadari, saya akan sangat berterima kasih jika dapat diberi tahu agar dapat menghindarinya di masa depan.
+
+Terima kasih atas bantuan dan perhatiannya.
+
+Hormat saya,
+${name}
+[${phoneNumber}]
+`;
+        }
+        
+        function generateBusinessTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
+            const name = fullName || 'Pemilik Bisnis';
+            
+            return `Kepada Tim Dukungan WhatsApp,
+
+Saya menulis email ini untuk mengajukan banding atas pembatasan yang dikenakan pada akun WhatsApp Business saya ${phoneNumber}.
+
+**Informasi Akun:**
+- Nomor Telepon: ${phoneNumber}
+- Alamat Email Terkait: ${email}
+- Nama: ${name}
+- Tipe Akun: WhatsApp Business
+
+**Detail Pembatasan:**
+- Tanggal Terkena Pembatasan: ${formattedDate}
+
+**Tentang Bisnis:**
+${additionalInfo || 'Saya menggunakan WhatsApp Business untuk berkomunikasi dengan pelanggan, memberikan informasi produk, dan dukungan pelanggan.'}
+
+Saya telah mematuhi semua pedoman WhatsApp Business dan tidak pernah melanggar syarat dan ketentuan.
+
+**Dampak Pembatasan:**
+Pembatasan ini sangat memengaruhi operasional bisnis saya karena WhatsApp Business adalah saluran komunikasi utama dengan pelanggan.
+
+**Permohonan:**
+Saya mohon dengan hormat untuk dilakukan peninjauan ulang terhadap pembatasan ini. Saya bersedia memberikan informasi tambahan tentang bisnis saya jika diperlukan.
+
+Saya berjanji untuk terus mematuhi semua kebijakan WhatsApp Business jika akun saya dipulihkan.
+
+Terima kasih atas perhatian dan pertimbangan Anda.
+
+Hormat saya,
+${name}
+[${phoneNumber}]
+`;
+        }
+        
+        function generateBroadcastTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
+            const name = fullName || 'Pengguna WhatsApp';
+            
+            return `Kepada Tim Dukungan WhatsApp,
+
+Saya menulis email ini untuk mengajukan banding atas pembatasan yang dikenakan pada nomor WhatsApp saya ${phoneNumber} terkait penggunaan fitur broadcast.
+
+**Informasi Akun:**
+- Nomor Telepon: ${phoneNumber}
+- Alamat Email Terkait: ${email}
+- Nama: ${name}
+
+**Detail Pembatasan:**
+- Tanggal Terkena Pembatasan: ${formattedDate}
+
+**Penjelasan:**
+Saya menggunakan fitur broadcast untuk ${additionalInfo || 'mengirim informasi penting kepada kelompok kontak yang telah menyetujui untuk menerima pesan dari saya.'}
+
+Saya selalu memastikan bahwa:
+1. Penerima pesan broadcast adalah kontak yang telah menyetujui komunikasi
+2. Pesan yang dikirim relevan dan tidak spam
+3. Saya menghormati permintaan berhenti berlangganan
+
+Saya yakin bahwa saya tidak melanggar pedoman broadcast WhatsApp dan pembatasan ini mungkin terjadi karena kesalahan atau laporan yang tidak tepat.
+
+**Permohonan:**
+Saya mohon dengan hormat untuk dilakukan peninjauan ulang terhadap pembatasan ini. Saya bersedia menyesuaikan praktik penggunaan broadcast sesuai dengan panduan yang diberikan.
+
+Terima kasih atas waktu dan pertimbangan Anda.
+
+Hormat saya,
+${name}
+[${phoneNumber}]
+`;
+        }
+        
+        function generateAppealTemplate(phoneNumber, email, formattedDate, fullName, additionalInfo) {
+            const name = fullName || 'Pengguna WhatsApp';
+            
+            return `Kepada Tim Dukungan WhatsApp,
+
+Saya menulis email ini sebagai banding atas penolakan sebelumnya terhadap permohonan saya untuk memulihkan akun WhatsApp ${phoneNumber}.
+
+**Informasi Akun:**
+- Nomor Telepon: ${phoneNumber}
+- Alamat Email Terkait: ${email}
+- Nama: ${name}
+
+**Detail:**
+- Tanggal Pembatasan Awal: ${formattedDate}
+- Banding sebelumnya ditolak pada: [Tanggal penolakan sebelumnya]
+
+**Penjelasan:**
+Saya memahami bahwa tim WhatsApp telah meninjau banding saya sebelumnya dan memutuskan untuk menolaknya. Namun, saya masih yakin bahwa pembatasan ini adalah kesalahan atau ada informasi tambahan yang dapat mengubah keputusan.
+
+${additionalInfo || 'Saya telah menggunakan WhatsApp selama bertahun-tahun tanpa masalah dan sangat bergantung pada platform ini untuk komunikasi sehari-hari.'}
+
+Saya bersedia untuk:
+1. Memberikan informasi tambahan apa pun yang diperlukan
+2. Menandatangani pernyataan kepatuhan terhadap syarat dan ketentuan
+3. Mengikuti panduan penggunaan WhatsApp dengan ketat di masa depan
+
+**Permohonan:**
+Saya mohon dengan sangat untuk dilakukan peninjauan ulang yang mendalam terhadap kasus saya. Kehilangan akses ke akun WhatsApp telah menyebabkan kesulitan signifikan dalam komunikasi saya.
+
+Terima kasih atas pertimbangan dan waktu Anda yang berharga.
+
+Hormat saya,
+${name}
+[${phoneNumber}]
+`;
+        }
+        
+        function copyToClipboard() {
+            const reportText = document.getElementById('reportOutput').textContent;
+            navigator.clipboard.writeText(reportText).then(() => {
+                alert('Laporan berhasil disalin ke clipboard!');
+            }).catch(err => {
+                console.error('Error copying text: ', err);
+                alert('Gagal menyalin teks. Silakan salin secara manual.');
+            });
+        }
+        
+        function resetForm() {
+            document.getElementById('appealForm').reset();
+            document.getElementById('previewContainer').style.display = 'none';
+            selectedTemplate = '';
+            
+            // Remove active class from all templates
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.classList.remove('active-template');
+            });
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
